@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F172A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="eFact RD">
+<link rel="manifest" href="manifest.json">
+<title>eFact RD - Factura Electronica</title>
+<style>
+:root{--bg:#0F172A;--card:#1E293B;--primary:#0EA5E9;--primary-d:#0284C7;--text:#F1F5F9;--muted:#94A3B8;--green:#22C55E;--red:#EF4444;--border:#334155;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+.app{max-width:480px;margin:0 auto;padding:0 12px 80px}
+.header{position:sticky;top:0;z-index:100;background:var(--bg);padding:16px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.header h1{font-size:20px;font-weight:700}
+.header .logo{color:var(--primary)}
+.btn{background:var(--primary);color:#fff;border:none;padding:12px 20px;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;width:100%;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn-sec{background:var(--card);border:1px solid var(--border)}
+.btn-del{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:8px 14px;font-size:13px;width:auto}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card h3{font-size:16px;margin-bottom:12px;color:var(--primary)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-size:15px;margin-bottom:10px;outline:none}
+input:focus,select:focus{border-color:var(--primary)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;margin-top:8px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0;max-width:480px;margin:0 auto;z-index:200}
+.nav-item{flex:1;text-align:center;padding:6px 0;color:var(--muted);font-size:11px;cursor:pointer;border:none;background:none}
+.nav-item.active{color:var(--primary)}
+.nav-item .icon{font-size:22px;display:block;margin-bottom:2px}
+.page{display:none}
+.page.active{display:block}
+.list-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.list-item .info{flex:1}
+.list-item .actions{display:flex;gap:6px}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(34,197,94,.2);color:var(--green)}
+.badge-blue{background:rgba(14,165,233,.2);color:var(--primary)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--border)}
+.stat .val{font-size:24px;font-weight:700;color:var(--primary)}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .icon{font-size:48px;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:300}
+.modal.show{display:flex}
+.modal-content{background:var(--card);border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:20px;max-height:85vh;overflow-y:auto}
+.modal-content h3{margin-bottom:14px;color:var(--primary)}
+.fab{position:fixed;bottom:70px;right:16px;width:56px;height:56px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 4px 12px rgba(14,165,233,.4);z-index:150;border:none;cursor:pointer}
+.fab:active{transform:scale(.9)}
+.total-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:12px}
+.total-line{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.total-line.bold{font-weight:700;font-size:18px;border-top:1px solid var(--border);padding-top:8px;margin-top:8px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:400;display:none}
+.toast.show{display:block;animation:fade 3s}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+@media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%}.receipt{color:#000!important}}
+.print-area{display:none}
+.receipt{font-family:'Courier New',monospace;width:100%;max-width:300px;margin:0 auto;color:#000;font-size:12px;padding:10px}
+.receipt hr{border:none;border-top:1px dashed #000;margin:6px 0}
+.receipt .ctr{text-align:center}
+.receipt .rgt{text-align:right}
+.receipt .b{font-weight:bold}
+.receipt table{width:100%;border-collapse:collapse;font-size:11px}
+.receipt td{padding:1px 0}
+/* LICENSE SCREEN */
+.license-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;align-items:center;justify-content:center;padding:20px}
+.license-screen.show{display:flex}
+.license-box{max-width:400px;width:100%;text-align:center}
+.license-box .logo{font-size:36px;font-weight:800;color:var(--primary);margin-bottom:6px}
+.license-box .sub{color:var(--muted);font-size:14px;margin-bottom:30px}
+.license-box input{text-align:center;font-size:18px;letter-spacing:2px;font-weight:600;text-transform:uppercase}
+.license-box .err{color:var(--red);font-size:13px;margin:8px 0;display:none}
+.license-box .err.show{display:block}
+.license-box .info{color:var(--muted);font-size:12px;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- LICENSE ACTIVATION SCREEN -->
+<div class="license-screen" id="license-screen">
+<div class="license-box">
+<div class="logo">eFact RD</div>
+<div class="sub">Facturacion Electronica e-CF 33</div>
+<div class="card" style="text-align:left">
+<h3>Activar licencia</h3>
+<label>Ingrese su codigo de licencia</label>
+<input id="lic-key" placeholder="EFRD-XXXX-XXXX-XXXX" style="text-align:center;font-size:18px;letter-spacing:2px;text-transform:uppercase">
+<div class="err" id="lic-err">Codigo invalido. Verifique e intente de nuevo.</div>
+<button class="btn" onclick="activarLicencia()">Activar</button>
+</div>
+<div class="info">Su codigo fue entregado al momento de la compra. Si no lo tiene, contacte a su proveedor.</div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="main-app" style="display:none">
+<div class="header">
+<h1><span class="logo">eFact</span> RD</h1>
+<span style="font-size:12px;color:var(--muted)">e-CF 33</span>
+</div>
+
+<div id="page-dashboard" class="page active">
+<div id="setup-banner" style="display:none">
+<div class="card" style="border-color:var(--primary)">
+<h3>Configura tu negocio</h3>
+<p style="color:var(--muted);font-size:14px;margin-bottom:12px">Antes de emitir facturas, registra los datos de tu empresa.</p>
+<button class="btn" onclick="go('setup')">Configurar ahora</button>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><div class="val" id="stat-facturas">0</div><div class="lbl">Facturas este mes</div></div>
+<div class="stat"><div class="val" id="stat-monto">RD$0</div><div class="lbl">Total facturado</div></div>
+</div>
+<div class="card">
+<h3>Acciones rapidas</h3>
+<button class="btn btn-green" onclick="go('nueva')" style="margin-bottom:8px">+ Nueva factura</button>
+<div class="row">
+<button class="btn btn-sec" onclick="go('clientes')">Clientes</button>
+<button class="btn btn-sec" onclick="go('productos')">Productos</button>
+</div>
+</div>
+<div class="card">
+<h3>Facturas recientes</h3>
+<div id="recent-facturas"></div>
+</div>
+</div>
+
+<div id="page-setup" class="page">
+<div class="card">
+<h3>Datos del negocio</h3>
+<label>RNC o Cedula</label>
+<input id="su-rnc" placeholder="131-12345-6">
+<label>Razon social / Nombre</label>
+<input id="su-nombre" placeholder="Mi Negocio SRL">
+<label>Direccion</label>
+<textarea id="su-dir" placeholder="Calle, numero, sector" rows="2"></textarea>
+<div class="row">
+<div><label>Telefono</label><input id="su-tel" placeholder="809-000-0000"></div>
+<div><label>% ITBIS</label><input id="su-itbis" placeholder="18" type="number" value="18"></div>
+</div>
+<label>Secuencia NCF inicial</label>
+<input id="su-ncf" placeholder="E330000000001" value="E330000000001">
+<button class="btn" onclick="saveSetup()" style="margin-top:14px">Guardar</button>
+</div>
+</div>
+
+<div id="page-clientes" class="page">
+<div class="card">
+<h3>Clientes</h3>
+<div id="clientes-list"></div>
+<button class="btn btn-sec" onclick="openModal('modal-cliente')" style="margin-top:10px">+ Agregar cliente</button>
+</div>
+</div>
+
+<div id="page-productos" class="page">
+<div class="card">
+<h3>Productos / Servicios</h3>
+<div id="productos-list"></div>
+<button class="btn btn-sec" onclick="openModal('modal-producto')" style="margin-top:10px">+ Agregar producto</button>
+</div>
+</div>
+
+<div id="page-nueva" class="page">
+<div class="card">
+<h3>Nueva factura e-CF 33</h3>
+<label>Cliente</label>
+<select id="fa-cliente"><option value="">-- Consumidor Final --</option></select>
+<label>Fecha</label>
+<input id="fa-fecha" type="date">
+<div id="fa-items"></div>
+<button class="btn btn-sec btn-sm" onclick="addItemRow()" style="margin-top:8px;width:auto">+ Agregar producto</button>
+<div class="total-box">
+<div class="total-line"><span>Subtotal</span><span id="fa-subtotal">RD$0.00</span></div>
+<div class="total-line"><span>ITBIS (18%)</span><span id="fa-itbis">RD$0.00</span></div>
+<div class="total-line bold"><span>TOTAL</span><span id="fa-total">RD$0.00</span></div>
+</div>
+<button class="btn btn-green" onclick="generarFactura()" style="margin-top:14px">Generar factura</button>
+</div>
+</div>
+
+<div id="page-historial" class="page">
+<div class="card">
+<h3>Historial de facturas</h3>
+<div class="row" style="margin-bottom:10px">
+<div><label>Desde</label><input id="hi-desde" type="date"></div>
+<div><label>Hasta</label><input id="hi-hasta" type="date"></div>
+</div>
+<div class="row" style="margin-bottom:12px">
+<button class="btn btn-sec btn-sm" onclick="filtrarHistorial()">Filtrar</button>
+<button class="btn btn-sec btn-sm" onclick="exportarResumen()">Exportar CSV</button>
+</div>
+<div id="historial-list"></div>
+</div>
+</div>
+
+</div>
+
+<div class="nav">
+<button class="nav-item active" onclick="go('dashboard')"><span class="icon">⌂</span>Inicio</button>
+<button class="nav-item" onclick="go('nueva')"><span class="icon">+</span>Factura</button>
+<button class="nav-item" onclick="go('historial')"><span class="icon">≡</span>Historial</button>
+<button class="nav-item" onclick="go('clientes')"><span class="icon">♛</span>Clientes</button>
+<button class="nav-item" onclick="go('setup')"><span class="icon">⚙</span>Ajustes</button>
+</div>
+
+<button class="fab" onclick="go('nueva')">+</button>
+
+<div class="modal" id="modal-cliente">
+<div class="modal-content">
+<h3>Nuevo cliente</h3>
+<label>Nombre / Razon social</label>
+<input id="cl-nombre" placeholder="Juan Perez">
+<label>RNC o Cedula (opcional)</label>
+<input id="cl-rnc" placeholder="001-1234567-8">
+<label>Telefono (opcional)</label>
+<input id="cl-tel" placeholder="809-000-0000">
+<div class="row" style="margin-top:14px">
+<button class="btn btn-sec" onclick="closeModal('modal-cliente')">Cancelar</button>
+<button class="btn" onclick="saveCliente()">Guardar</button>
+</div>
+</div>
+</div>
+
+<div class="modal" id="modal-producto">
+<div class="modal-content">
+<h3>Nuevo producto</h3>
+<label>Nombre</label>
+<input id="pr-nombre" placeholder="Corte de cabello">
+<label>Precio (RD$)</label>
+<input id="pr-precio" placeholder="250" type="number" step="0.01">
+<div class="row" style="margin-top:14px">
+<button class="btn btn-sec" onclick="closeModal('modal-producto')">Cancelar</button>
+<button class="btn" onclick="saveProducto()">Guardar</button>
+</div>
+</div>
+</div>
+
+<div class="modal" id="modal-factura">
+<div class="modal-content">
+<h3>Factura generada</h3>
+<div id="factura-view"></div>
+<div class="row" style="margin-top:14px">
+<button class="btn btn-sec" onclick="closeModal('modal-factura')">Cerrar</button>
+<button class="btn" onclick="imprimirFactura()">Imprimir / PDF</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="print-area" id="print-area"></div>
+
+<script>
+// === LICENSE SYSTEM ===
+const SALT = "eFR$2026xK9";
+function validarLicencia(key) {
+  const clean = key.replace(/-/g,'').toUpperCase().trim();
+  if (clean.length !== 16 || !clean.startsWith('EFRD')) return false;
+  const body = clean.substring(4, 12);
+  const check = clean.substring(12, 16);
+  let hash = 0;
+  const str = body + SALT;
+  for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
+  hash = Math.abs(hash) % 9999;
+  return String(hash).padStart(4, '0') === check;
+}
+function checkLicense() {
+  const lic = localStorage.getItem('efact_lic');
+  if (lic && validarLicencia(lic)) {
+    document.getElementById('license-screen').classList.remove('show');
+    document.getElementById('main-app').style.display = 'block';
+    renderDashboard();
+  } else {
+    document.getElementById('license-screen').classList.add('show');
+    document.getElementById('main-app').style.display = 'none';
+  }
+}
+function activarLicencia() {
+  const key = document.getElementById('lic-key').value;
+  if (validarLicencia(key)) {
+    localStorage.setItem('efact_lic', key.toUpperCase().trim());
+    document.getElementById('license-screen').classList.remove('show');
+    document.getElementById('main-app').style.display = 'block';
+    document.getElementById('lic-err').classList.remove('show');
+    renderDashboard();
+    toast('Licencia activada. Bienvenido!');
+  } else {
+    document.getElementById('lic-err').classList.add('show');
+  }
+}
+
+// === DATA LAYER ===
+const DB={get(k,d){try{return JSON.parse(localStorage.getItem('efact_'+k))||d}catch(e){return d}},set(k,v){localStorage.setItem('efact_'+k,JSON.stringify(v))}};
+let lastFacturaId=null;
+
+// === NAV ===
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const m={dashboard:0,nueva:1,historial:2,clientes:3,setup:4};if(m[page]!==undefined)document.querySelectorAll('.nav-item')[m[page]].classList.add('active');if(page==='dashboard')renderDashboard();if(page==='nueva')renderNueva();if(page==='historial')renderHistorial();if(page==='clientes')renderClientes();if(page==='productos')renderProductos();if(page==='setup')renderSetup();window.scrollTo(0,0)}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+// === SETUP ===
+function renderSetup(){const s=DB.get('setup',{});document.getElementById('su-rnc').value=s.rnc||'';document.getElementById('su-nombre').value=s.nombre||'';document.getElementById('su-dir').value=s.dir||'';document.getElementById('su-tel').value=s.tel||'';document.getElementById('su-itbis').value=s.itbis||18;document.getElementById('su-ncf').value=s.ncf||'E330000000001'}
+function saveSetup(){const rnc=document.getElementById('su-rnc').value.trim();const nombre=document.getElementById('su-nombre').value.trim();if(!rnc||!nombre){toast('RNC y nombre son obligatorios');return}DB.set('setup',{rnc,nombre,dir:document.getElementById('su-dir').value.trim(),tel:document.getElementById('su-tel').value.trim(),itbis:parseFloat(document.getElementById('su-itbis').value)||18,ncf:document.getElementById('su-ncf').value.trim()||'E330000000001'});toast('Negocio guardado');go('dashboard')}
+
+// === CLIENTES ===
+function renderClientes(){const c=DB.get('clientes',[]);const el=document.getElementById('clientes-list');if(c.length===0){el.innerHTML='<div class="empty"><div class="icon">♛</div>Sin clientes. Agrega el primero.</div>';return}el.innerHTML=c.map((cl,i)=>'<div class="list-item"><div class="info"><div style="font-weight:600">'+cl.nombre+'</div><div style="font-size:12px;color:var(--muted)">'+(cl.rnc||'Sin RNC')+(cl.tel?' · '+cl.tel:'')+'</div></div><div class="actions"><button class="btn btn-del btn-sm" onclick="delCliente('+i+')">X</button></div></div>').join('')}
+function saveCliente(){const n=document.getElementById('cl-nombre').value.trim();if(!n){toast('Nombre obligatorio');return}const c=DB.get('clientes',[]);c.push({nombre:n,rnc:document.getElementById('cl-rnc').value.trim(),tel:document.getElementById('cl-tel').value.trim()});DB.set('clientes',c);['cl-nombre','cl-rnc','cl-tel'].forEach(id=>document.getElementById(id).value='');closeModal('modal-cliente');renderClientes();toast('Cliente agregado')}
+function delCliente(i){const c=DB.get('clientes',[]);c.splice(i,1);DB.set('clientes',c);renderClientes()}
+
+// === PRODUCTOS ===
+function renderProductos(){const p=DB.get('productos',[]);const el=document.getElementById('productos-list');if(p.length===0){el.innerHTML='<div class="empty"><div class="icon">≡</div>Sin productos. Agrega el primero.</div>';return}el.innerHTML=p.map((pr,i)=>'<div class="list-item"><div class="info"><div style="font-weight:600">'+pr.nombre+'</div><div style="font-size:12px;color:var(--muted)">RD$'+pr.precio.toFixed(2)+'</div></div><div class="actions"><button class="btn btn-del btn-sm" onclick="delProducto('+i+')">X</button></div></div>').join('')}
+function saveProducto(){const n=document.getElementById('pr-nombre').value.trim();const pr=parseFloat(document.getElementById('pr-precio').value);if(!n||!pr){toast('Nombre y precio obligatorios');return}const p=DB.get('productos',[]);p.push({nombre:n,precio:pr});DB.set('productos',p);document.getElementById('pr-nombre').value='';document.getElementById('pr-precio').value='';closeModal('modal-producto');renderProductos();toast('Producto agregado')}
+function delProducto(i){const p=DB.get('productos',[]);p.splice(i,1);DB.set('productos',p);renderProductos()}
+
+// === NUEVA FACTURA ===
+let facturaItems=[];
+function renderNueva(){const s=DB.get('setup',null);if(!s||!s.rnc){toast('Configura tu negocio primero');go('setup');return}const c=DB.get('clientes',[]);document.getElementById('fa-cliente').innerHTML='<option value="">-- Consumidor Final --</option>'+c.map((cl,i)=>'<option value="'+i+'">'+cl.nombre+'</option>').join('');document.getElementById('fa-fecha').value=new Date().toISOString().split('T')[0];facturaItems=[];document.getElementById('fa-items').innerHTML='';addItemRow();calcTotales()}
+function addItemRow(){const p=DB.get('productos',[]);const idx=facturaItems.length;facturaItems.push({productoIdx:-1,cantidad:1,precio:0,nombre:''});const row=document.createElement('div');row.className='card';row.style.padding='10px';row.style.marginBottom='8px';row.innerHTML='<select onchange="updateItem('+idx+',\'producto\',this.value)"><option value="-1">-- Producto --</option>'+p.map((pr,i)=>'<option value="'+i+'">'+pr.nombre+' - RD$'+pr.precio+'</option>').join('')+'<option value="-2">Otro (personalizado)</option></select><div class="row" style="align-items:center"><div style="flex:1"><label>Cantidad</label><input type="number" value="1" min="1" style="margin:0" onchange="updateItem('+idx+',\'cantidad\',this.value)"></div><div style="flex:1"><label>Precio</label><input type="number" value="0" step="0.01" style="margin:0" onchange="updateItem('+idx+',\'precio\',this.value)"></div><button class="btn btn-del btn-sm" onclick="removeItem('+idx+',this)" style="margin-top:18px">X</button></div>';document.getElementById('fa-items').appendChild(row)}
+function updateItem(idx,field,val){if(field==='producto'){const i=parseInt(val);const p=DB.get('productos',[]);if(i>=0){facturaItems[idx].productoIdx=i;facturaItems[idx].precio=p[i].precio;facturaItems[idx].nombre=p[i].nombre}else if(i===-2){facturaItems[idx].productoIdx=-2;facturaItems[idx].nombre='Personalizado'}const inputs=document.getElementById('fa-items').children[idx].querySelectorAll('input');if(inputs[1])inputs[1].value=facturaItems[idx].precio}else if(field==='cantidad'){facturaItems[idx].cantidad=parseInt(val)||1}else if(field==='precio'){facturaItems[idx].precio=parseFloat(val)||0;if(facturaItems[idx].productoIdx===-2)facturaItems[idx].nombre='Personalizado'}calcTotales()}
+function removeItem(idx,btn){facturaItems[idx]=null;btn.closest('.card').remove();calcTotales()}
+function calcTotales(){const s=DB.get('setup',{itbis:18});let sub=0;facturaItems.forEach(it=>{if(it)sub+=it.precio*it.cantidad});const itbis=sub*(s.itbis/100);const total=sub+itbis;document.getElementById('fa-subtotal').textContent='RD$'+sub.toFixed(2);document.getElementById('fa-itbis').textContent='RD$'+itbis.toFixed(2);document.getElementById('fa-total').textContent='RD$'+total.toFixed(2)}
+
+function generarFactura(){const s=DB.get('setup',null);if(!s){toast('Configura tu negocio');return}const items=facturaItems.filter(it=>it&&it.precio>0);if(items.length===0){toast('Agrega al menos un producto');return}const c=DB.get('clientes',[]);const clIdx=document.getElementById('fa-cliente').value;const cl=clIdx!==''?c[parseInt(clIdx)]:{nombre:'Consumidor Final',rnc:'',tel:''};let sub=0;items.forEach(it=>sub+=it.precio*it.cantidad);const itbisAmt=sub*(s.itbis/100);const total=sub+itbisAmt;const fecha=document.getElementById('fa-fecha').value;const ncf=s.ncf;const facturas=DB.get('facturas',[]);const f={id:Date.now(),ncf,fecha,cliente:cl.nombre,clienteRNC:cl.rnc||'',clienteTel:cl.tel||'',items:items.map(it=>({nombre:it.nombre||'Producto',cantidad:it.cantidad,precio:it.precio,total:it.precio*it.cantidad})),subtotal:sub,itbis:s.itbis,itbisAmt,total,negocio:s.nombre,negocioRNC:s.rnc,negocioDir:s.dir,negocioTel:s.tel};facturas.push(f);DB.set('facturas',facturas);const ncfNum=parseInt(ncf.replace(/\D/g,''))+1;const ncfPrefix=ncf.match(/^[A-Za-z]+/)[0];s.ncf=ncfPrefix+String(ncfNum).padStart(8,'0');DB.set('setup',s);lastFacturaId=f.id;showFactura(f);openModal('modal-factura');toast('Factura '+ncf+' generada')}
+
+function showFactura(f){document.getElementById('factura-view').innerHTML='<div style="text-align:center;margin-bottom:10px"><div style="font-weight:700;font-size:18px">'+f.negocio+'</div><div style="font-size:12px;color:var(--muted)">RNC: '+f.negocioRNC+'</div><div style="font-size:12px;color:var(--muted)">'+(f.negocioDir||'')+'</div><div style="font-size:12px;color:var(--muted)">'+(f.negocioTel||'')+'</div></div><hr style="border:1px solid var(--border);margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>NCF:</span><span style="font-weight:700">'+f.ncf+'</span></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Fecha:</span><span>'+f.fecha+'</span></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Cliente:</span><span>'+f.cliente+'</span></div>'+(f.clienteRNC?'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>RNC:</span><span>'+f.clienteRNC+'</span></div>':'')+'<hr style="border:1px solid var(--border);margin:10px 0"><table style="width:100%;font-size:13px"><tr style="font-weight:600;color:var(--muted)"><td style="padding:2px 0">Desc</td><td style="text-align:center">Cant</td><td style="text-align:right">Precio</td><td style="text-align:right">Total</td></tr>'+f.items.map(it=>'<tr><td style="padding:3px 0">'+it.nombre+'</td><td style="text-align:center">'+it.cantidad+'</td><td style="text-align:right">'+it.precio.toFixed(0)+'</td><td style="text-align:right">'+it.total.toFixed(0)+'</td></tr>').join('')+'</table><hr style="border:1px solid var(--border);margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Subtotal:</span><span>RD$'+f.subtotal.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;font-size:14px"><span>ITBIS ('+f.itbis+'%):</span><span>RD$'+f.itbisAmt.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-top:6px;border-top:1px solid var(--border);padding-top:6px"><span>TOTAL:</span><span>RD$'+f.total.toFixed(2)+'</span></div><div style="text-align:center;margin-top:14px;font-size:11px;color:var(--muted)">Comprobante Fiscal Electronico - e-CF 33<br>Ley 32-23 - DGII Republica Dominicana</div>'}
+
+function imprimirFactura(){const f=DB.get('facturas',[]).find(x=>x.id===lastFacturaId);if(!f)return;document.getElementById('print-area').innerHTML='<div class="receipt"><div class="ctr b" style="font-size:14px">'+f.negocio+'</div><div class="ctr">RNC: '+f.negocioRNC+'</div><div class="ctr">'+(f.negocioDir||'')+'</div><div class="ctr">'+(f.negocioTel||'')+'</div><hr><div class="b">NCF: '+f.ncf+'</div><div>Fecha: '+f.fecha+'</div><div>Cliente: '+f.cliente+'</div>'+(f.clienteRNC?'<div>RNC: '+f.clienteRNC+'</div>':'')+'<hr><table><tr class="b"><td>Desc</td><td class="rgt">Cant</td><td class="rgt">Precio</td><td class="rgt">Total</td></tr>'+f.items.map(it=>'<tr><td>'+it.nombre+'</td><td class="rgt">'+it.cantidad+'</td><td class="rgt">'+it.precio.toFixed(0)+'</td><td class="rgt">'+it.total.toFixed(0)+'</td></tr>').join('')+'</table><hr><div>Subtotal: RD$'+f.subtotal.toFixed(2)+'</div><div>ITBIS ('+f.itbis+'%): RD$'+f.itbisAmt.toFixed(2)+'</div><div class="b" style="font-size:14px">TOTAL: RD$'+f.total.toFixed(2)+'</div><hr><div class="ctr" style="font-size:10px">Comprobante Fiscal Electronico<br>e-CF 33 - Ley 32-23<br>DGII Republica Dominicana</div></div>';window.print()}
+
+// === HISTORIAL ===
+function renderHistorial(){const f=DB.get('facturas',[]);const el=document.getElementById('historial-list');if(f.length===0){el.innerHTML='<div class="empty"><div class="icon">≡</div>Sin facturas emitidas</div>';return}el.innerHTML=f.slice().reverse().map(x=>'<div class="list-item" onclick="viewFactura('+x.id+')"><div class="info"><div style="font-weight:600">'+x.ncf+'</div><div style="font-size:12px;color:var(--muted)">'+x.fecha+' · '+x.cliente+' · RD$'+x.total.toFixed(2)+'</div></div><span class="badge badge-green">Emitida</span></div>').join('')}
+function viewFactura(id){const f=DB.get('facturas',[]).find(x=>x.id===id);if(!f)return;lastFacturaId=id;showFactura(f);openModal('modal-factura')}
+function filtrarHistorial(){const d=document.getElementById('hi-desde').value;const h=document.getElementById('hi-hasta').value;let f=DB.get('facturas',[]);if(d)f=f.filter(x=>x.fecha>=d);if(h)f=f.filter(x=>x.fecha<=h);const el=document.getElementById('historial-list');if(f.length===0){el.innerHTML='<div class="empty">Sin resultados</div>';return}let t=0;f.forEach(x=>t+=x.total);el.innerHTML='<div style="margin-bottom:10px;font-size:14px;color:var(--muted)">'+f.length+' factura(s) · Total: RD$'+t.toFixed(2)+'</div>'+f.slice().reverse().map(x=>'<div class="list-item" onclick="viewFactura('+x.id+')"><div class="info"><div style="font-weight:600">'+x.ncf+'</div><div style="font-size:12px;color:var(--muted)">'+x.fecha+' · '+x.cliente+' · RD$'+x.total.toFixed(2)+'</div></div><span class="badge badge-blue">RD$'+x.total.toFixed(0)+'</span></div>').join('')}
+function exportarResumen(){let f=DB.get('facturas',[]);const d=document.getElementById('hi-desde').value;const h=document.getElementById('hi-hasta').value;if(d)f=f.filter(x=>x.fecha>=d);if(h)f=f.filter(x=>x.fecha<=h);if(f.length===0){toast('Sin facturas para exportar');return}let csv='NCF,Fecha,Cliente,Subtotal,ITBIS,Total\n';let tS=0,tI=0,tT=0;f.forEach(x=>{csv+=x.ncf+','+x.fecha+',"'+x.cliente+'",'+x.subtotal.toFixed(2)+','+x.itbisAmt.toFixed(2)+','+x.total.toFixed(2)+'\n';tS+=x.subtotal;tI+=x.itbisAmt;tT+=x.total});csv+='\nTOTAL,,,,'+tS.toFixed(2)+','+tI.toFixed(2)+','+tT.toFixed(2);const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resumen_efact.csv';a.click();toast('Resumen exportado')}
+
+// === DASHBOARD ===
+function renderDashboard(){const s=DB.get('setup',null);document.getElementById('setup-banner').style.display=(!s||!s.rnc)?'block':'none';const f=DB.get('facturas',[]);const now=new Date();const mes=now.toISOString().substring(0,7);const fMes=f.filter(x=>x.fecha&&x.fecha.substring(0,7)===mes);document.getElementById('stat-facturas').textContent=fMes.length;let t=0;fMes.forEach(x=>t+=x.total);document.getElementById('stat-monto').textContent='RD$'+t.toFixed(0);const el=document.getElementById('recent-facturas');if(f.length===0){el.innerHTML='<div style="color:var(--muted);text-align:center;padding:14px">Sin facturas aun</div>';return}el.innerHTML=f.slice(-5).reverse().map(x=>'<div class="list-item" onclick="viewFactura('+x.id+')"><div class="info"><div style="font-weight:600">'+x.ncf+'</div><div style="font-size:12px;color:var(--muted)">'+x.cliente+' · RD$'+x.total.toFixed(2)+'</div></div></div>').join('')}
+
+// === SW REGISTRATION ===
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// === INIT ===
+// === SW REGISTRATION ===
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// === INIT ===
+checkLicense();
+</script>
+</body>
+</html>

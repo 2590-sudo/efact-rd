@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Licencias - eFact RD</title>
+<style>
+body{font-family:monospace;background:#0F172A;color:#F1F5F9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+.box{max-width:400px;width:100%;text-align:center}
+h1{color:#0EA5E9;font-size:22px;margin-bottom:20px}
+button{background:#0EA5E9;color:#fff;border:none;padding:14px 24px;border-radius:8px;font-size:16px;cursor:pointer;width:100%;margin-top:12px}
+button:active{transform:scale(.97)}
+.keys{margin-top:20px;text-align:left}
+.key{background:#1E293B;border:1px solid #334155;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;letter-spacing:1px}
+.key button{width:auto;padding:6px 12px;font-size:12px;background:#334155}
+.info{color:#94A3B8;font-size:12px;margin-top:16px;line-height:1.5}
+.copy-all{background:#22C55E!important}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🔑 Generador de Licencias eFact RD</h1>
+<button onclick="generar()">Generar nueva licencia</button>
+<button class="copy-all" onclick="copiarTodas()">Copiar todas</button>
+<div class="keys" id="keys"></div>
+<div class="info">
+Cada licencia funciona en un solo telefono.<br>
+El comerciante ingresa el codigo al abrir la app por primera vez.<br>
+Guarde este archivo en un lugar seguro.
+</div>
+</div>
+<script>
+const SALT = "eFR$2026xK9";
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function generarKey() {
+  let body = '';
+  for (let i = 0; i < 8; i++) body += CHARS[Math.floor(Math.random() * CHARS.length)];
+  let hash = 0;
+  const str = body + SALT;
+  for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
+  hash = Math.abs(hash) % 9999;
+  const check = String(hash).padStart(4, '0');
+  return 'EFRD-' + body.substring(0,4) + '-' + body.substring(4,8) + '-' + check;
+}
+
+function validar(key) {
+  const clean = key.replace(/-/g,'').toUpperCase().trim();
+  if (clean.length !== 16 || !clean.startsWith('EFRD')) return false;
+  const body = clean.substring(4, 12);
+  const check = clean.substring(12, 16);
+  let hash = 0;
+  const str = body + SALT;
+  for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
+  hash = Math.abs(hash) % 9999;
+  return String(hash).padStart(4, '0') === check;
+}
+
+let todas = [];
+
+function generar() {
+  let key;
+  do { key = generarKey(); } while (!validar(key));
+  todas.push(key);
+  const el = document.getElementById('keys');
+  const div = document.createElement('div');
+  div.className = 'key';
+  div.innerHTML = '<span>' + key + '</span><button onclick="copiar(\'' + key + '\',this)">Copiar</button>';
+  el.insertBefore(div, el.firstChild);
+}
+
+function copiar(key, btn) {
+  navigator.clipboard.writeText(key).then(() => {
+    btn.textContent = 'OK!';
+    setTimeout(() => btn.textContent = 'Copiar', 1500);
+  });
+}
+
+function copiarTodas() {
+  if (todas.length === 0) return;
+  navigator.clipboard.writeText(todas.join('\n')).then(() => {
+    alert(todas.length + ' licencias copiadas al portapapeles');
+  });
+}
+</script>
+</body>
+</html>
