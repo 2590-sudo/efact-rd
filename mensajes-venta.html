@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mensajes de Venta - eFact RD</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0F0F1A;color:#E2E8F0;padding:20px;max-width:600px;margin:0 auto}
+.card{background:#1A1A2E;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #2D2D44}
+h2{color:#0EA5E9;font-size:18px;margin-bottom:10px}
+h3{color:#FBBF24;font-size:15px;margin-bottom:8px}
+textarea{width:100%;background:#0F0F1A;border:1px solid #2D2D44;border-radius:8px;padding:12px;color:#E2E8F0;font-size:14px;min-height:200px;resize:vertical}
+button{background:#0EA5E9;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;margin-top:8px}
+button:hover{background:#0284C7}
+.tip{color:#94A3B8;font-size:12px;margin-top:6px}
+.copy-btn{background:#22C55E}
+</style>
+</head>
+<body>
+<h2>Mensajes de Venta - eFact RD</h2>
+
+<div class="card">
+<h3>Mensaje 1: WhatsApp corto (primer contacto)</h3>
+<textarea id="msg-wa-short" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-wa-short')">Copiar</button>
+<p class="tip">Ideal para enviar a negocios directamente por WhatsApp. Corto y directo.</p>
+</div>
+
+<div class="card">
+<h3>Mensaje 2: Telegram / WhatsApp largo (para grupos)</h3>
+<textarea id="msg-long" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-long')">Copiar</button>
+<p class="tip">Para grupos de contadores o empresarios. Mas detallado.</p>
+</div>
+
+<div class="card">
+<h3>Mensaje 3: Para firmas de contabilidad (B2B)</h3>
+<textarea id="msg-cont" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-cont')">Copiar</button>
+<p class="tip">Para ofrecer licencias por volumen a contadores.</p>
+</div>
+
+<div class="card">
+<h3>Mensaje 4: Instagram / Facebook Ads (texto del anuncio)</h3>
+<textarea id="msg-ads" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-ads')">Copiar</button>
+<p class="tip">Texto para anuncios pagos en Meta.</p>
+</div>
+
+<div class="card">
+<h3>Mensaje 5: Script para Reels / TikTok</h3>
+<textarea id="msg-reel" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-reel')">Copiar</button>
+<p class="tip">Guion para video corto de 30 segundos.</p>
+</div>
+
+<div class="card">
+<h3>Mensaje 6: Presentacion para CODOPYME / Camaras</h3>
+<textarea id="msg-pres" readonly></textarea>
+<button class="copy-btn" onclick="copyMsg('msg-pres')">Copiar</button>
+<p class="tip">Para proponer taller gratuito a asociaciones.</p>
+</div>
+
+<script>
+function copyMsg(id){
+  const el=document.getElementById(id);
+  el.select();document.execCommand('copy');
+  alert('Mensaje copiado!');
+}
+
+document.getElementById('msg-wa-short').value=
+`Hola! Vi que manejas la facturacion de tu negocio.
+
+Sabias que a partir del 15 de noviembre 2026, la DGII exige que TODOS los negocios emitan facturas electronicas (e-CF)? Las facturas en papel ya no seran validas y las multas van de 5 a 50 salarios minimos.
+
+Tengo una app que te facilita eso:
+-Se instala desde el navegador (sin descargar nada)
+-Funciona SIN internet (se actualiza sola cuando hay senal)
+-Genera tus formatos 606 y 607 automaticos
+-Cumple con la Ley 32-23 y la nueva Ley 30-26
+
+Precio: RD$1,000 instalacion + RD$400 al mes.
+(Menos de 15 pesos al dia)
+
+Quieres una prueba GRATIS con 10 comprobantes?`;
+
+document.getElementById('msg-long').value=
+`*COMERCIANTES DE RD: La DGII no espera.*
+
+A partir del 15 de noviembre 2026, las facturas en papel dejan de tener validez. Todos los negocios deben emitir Comprobantes Fiscales Electronicos (e-CF). Las multas por no cumplir van de 5 a 50 salarios minimos.
+
+Pero no te agobies. Hay una solucion simple:
+
+*Que hace la app:*
+- Genera tus formatos 606 y 607 en segundos
+- Sube tus comprobantes con foto desde el celular
+- Cumple con la Ley 32-23 (facturacion electronica) y Ley 30-26 (simplificacion fiscal)
+- Reporta a la DGII aunque se vaya el internet (funciona offline)
+- Se instala desde el navegador con un solo clic
+
+*Que no hace:*
+- No necesitas descargar nada pesado
+- No necesitas un tecnico
+- No pagas por cada factura
+- No dependes de que haya internet
+
+*Precio:*
+RD$1,000 instalacion (una sola vez) + RD$400 mensual.
+= Menos de RD$15 al dia. Menos que un combo de comida.
+
+*Beneficios extra con la Ley 30-26:*
+Si eres microempresa (ventas menores a RD$11,985,137 al ano), quedas EXENTO de anticipos mensuales. Si eres pequena empresa, pasas de 12 pagos al ano a solo 3 (cuatrimestral). La app calcula todo eso automatico.
+
+Prueba gratis con 10 comprobantes. Sin compromiso.
+Escribeme y te activo la cuenta hoy mismo.`;
+
+document.getElementById('msg-cont').value=
+`Estimado(a) contador(a),
+
+Me dirijo a usted porque se que muchos de sus micro-clientes tienen dificultad cumpliendo con los nuevos requisitos de la DGII (e-CF obligatorio desde noviembre 2026, Ley 30-26, formatos 606/607).
+
+He desarrollado una herramienta que automatiza todo este proceso. Funciona desde el navegador, no requiere instalacion y genera los formatos 606 y 607 automaticamente.
+
+*Propuesta para su firma:*
+- Licencias por volumen con descuento especial
+- Opcion de marca blanca (su logo, su marca)
+- Usted sigue gestionando a sus clientes
+- La app hace el trabajo pesado
+
+*Beneficios para su firma:*
+- Reduce el tiempo de procesar reportes en un 80%
+- Sus clientes cumplen sin que usted tenga que revisar todo a mano
+- Ingreso adicional por cada cliente que active
+
+La app cumple con Ley 32-23, Ley 30-26 y se actualiza automaticamente con los cambios de la DGII.
+
+Me gustaria mostrarle una demostracion de 15 minutos. Le parece bien esta semana?`;
+
+document.getElementById('msg-ads').value=
+`El internet se fue... pero la DGII no espera.
+
+Tu negocio sigue emitiendo facturas porque la app funciona SIN conexion. Cuando vuelve el internet, se sincroniza todo solo.
+
+Formatos 606 y 607 automaticos.
+Facturacion electronica e-CF (Ley 32-23).
+Cumple con la nueva Ley 30-26.
+
+RD$400 al mes. Menos que un combo.
+Instalacion: RD$1,000 (una sola vez).
+
+Prueba gratis: 10 comprobantes sin costo.
+Instala desde el navegador. Sin descargas.
+
+Toca el enlace y empieza ahora.`;
+
+document.getElementById('msg-reel').value=
+`GUION PARA REEL / TIKTOK (30 segundos)
+
+[ESCENA 1 - 0 a 5 seg]
+Voz en off: "La DGII va a multar a todos los negocios que sigan usando facturas en papel a partir de noviembre 2026."
+Texto en pantalla: "MULTAS: 5 a 50 salarios minimos"
+Musica: tensa
+
+[ESCENA 2 - 5 a 15 seg]
+Voz: "Pero mira que facil es cumplir ahora."
+Accion: Mostrar la app abriendose en el navegador del celular.
+Texto: "Se instala desde el navegador"
+Voz: "Se instala desde el navegador. Sin descargar nada."
+
+[ESCENA 3 - 15 a 22 seg]
+Accion: Mostrar como se sube una foto de un comprobante.
+Voz: "Tomas foto del comprobante, la app lee los datos y genera el 606 en segundos."
+Texto: "Foto -> 606 automatico"
+
+[ESCENA 4 - 22 a 30 seg]
+Voz: "Y si se va el internet? No pasa nada. Funciona offline y se sincroniza cuando vuelve la senal."
+Texto en pantalla: "RD$400/mes. Menos que un combo."
+Voz: "RD$400 al mes. Menos que un combo de comida. Enlace en la bio.";
+
+document.getElementById('msg-pres').value=
+`Estimada asociacion / camara de comercio,
+
+Soy desarrollador de software fiscal en Republica Dominicana. Me gustaria proponer a su organizacion un TALLER GRATUITO para sus afiliados sobre los cambios tributarios 2026.
+
+*Tema del taller:*
+"Como cumplir con la DGII en 2026 sin perder tiempo ni dinero"
+
+*Contenido:*
+1. Que es la Ley 32-23 (facturacion electronica obligatoria)
+2. Que cambia con la Ley 30-26 (simplificacion fiscal)
+3. Como automatizar los formatos 606 y 607
+4. Demostracion en vivo de la herramienta
+
+*Beneficio para sus afiliados:*
+- Entienden que deben hacer antes del 15 de noviembre 2026
+- Aprenden a evitar multas (5 a 50 salarios minimos)
+- Ven en vivo como funciona la automatizacion
+- No hay compromiso de compra
+
+*Formato:*
+- Duracion: 45 minutos + preguntas
+- Modalidad: Presencial o virtual (Zoom/Meet)
+- Costo: Totalmente gratuito
+- Material de apoyo: PDF con resumen de la ley para cada participante
+
+La herramienta que presento es una app web que funciona offline, cumple con todas las normativas de la DGII y cuesta RD$400 al mes (menos de RD$15 al dia).
+
+Me gustaria coordinar una fecha. Estoy a su disposicion.`;
+</script>
+</body>
+</html>
